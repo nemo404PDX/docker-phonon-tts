@@ -39,10 +39,10 @@ Run the local tests with `uv run --no-project --with aiohttp==3.14.5 python -m u
 | --- | ---: | --- | --- |
 | `hf://gradium/phonon-4.5m-en-9voices` | 11.5 MB | Nine built-in names, including Tilly (default), Harper, Reuben | CC BY-NC 4.0 |
 | `hf://gradium/phonon-6.8m-en` | 14.6 MB | Checkpoint default or Gradium Studio-exported voices | CC BY-NC 4.0 |
-| `hf://gradium/phonon-13.3m-en` | 22.1 MB | Checkpoint default or Gradium Studio-exported voices (default here) | CC BY-NC 4.0 |
+| `hf://gradium/phonon-13.3m-en` | 22.1 MB | Checkpoint default, named voices from the official catalog, or Studio-exported voices (default here) | CC BY-NC 4.0 |
 | `hf://gradium/phonon-31m-en` | 64.5 MB | Checkpoint default | Apache-2.0 |
 
-The announcement and release notes call the largest new model “13M” and show the older `phonon-13m-en` ID; the model page redirects to **`phonon-13.3m-en`**. Use the canonical ID above. For the 4.5M model, list the loaded voice names from `/v1/audio/voices` after starting it and pass one as `voice`. The 4.5M model does **not** take custom voice files. For the 6.8M and 13.3M models, mounting Studio-exported voices is a separate optional integration, not configured here.
+The announcement and release notes call the largest new model “13M” and show the older `phonon-13m-en` ID; the model page redirects to **`phonon-13.3m-en`**. Use the canonical ID above. The official server's pinned voice catalog is enabled by default; it downloads a separate set of voice profiles on first startup and lists them through `/v1/audio/voices`. With the 13.3M checkpoint, named conversational female voices include `Harper`, `Zoey`, `Juniper`, `Everly`, `Brooklyn`, `Delia`, `Hadley`, `Marlowe`, `Tilly`, `Maeve`, `Freya`, `Pippa`, `Bryony`, `Elodie-Rose`, `Imogen`, and `Lottie`. Pass a name as `voice`; the checkpoint default remains `default`. For the 4.5M model, list its built-in names after starting it; it does **not** take custom voice files. For the 6.8M and 13.3M models, mounting Studio-exported voices is a separate optional integration, not configured here.
 
 ```sh
 # Optional .env to switch models (token is read from ~/.secrets/hf_token):
@@ -57,6 +57,12 @@ docker compose logs -f
 ```
 
 The image is pinned to `0.9.0`, the release that added small model support and built-in voice-name selection. A named volume caches downloads across container recreation. `docker compose down` preserves it; `docker compose down -v` deletes it.
+
+## Licenses and model access
+
+The original proxy code, Docker configuration, and documentation in **this repository** are licensed under the [MIT License](LICENSE). That license does **not** cover Gradium's server image, its voice profiles, or Phonon model weights; none of those are redistributed in this repository. Consult their upstream terms before using or redistributing them. In particular, the default `gradium/phonon-13.3m-en` model weights are [CC BY-NC 4.0](https://huggingface.co/gradium/phonon-13.3m-en), with a noncommercial restriction. The other checkpoint licenses are listed in the table above.
+
+The Hugging Face access prompt for a gated model asks to share your account email and username with the model authors so they can grant access. Accepting it is **not** a license for this proxy and does not replace the model's license. Keep the access token in the local file mounted by Compose, never in the repository.
 
 ## Local/remote safety
 

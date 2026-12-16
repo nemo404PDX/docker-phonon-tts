@@ -7,8 +7,8 @@ services:
       PTTS_MODEL: ${PTTS_MODEL:-hf://gradium/phonon-13.3m-en}
       PTTS_LANG: en
       PTTS_QUANT: q8
-      # Do not fetch the separate voice catalog: the checkpoint's voices still work.
-      PTTS_VOICE_CATALOG: ""
+      # Use the official pinned voice catalog so named voices appear in /v1/audio/voices.
+      # The server's default is hf://gradium/phonon-voices@48cc4f312168a83651a71485b58640f09ad4bc36.
       HF_TOKEN_PATH: /run/secrets/hf_token
       HF_HOME: /home/phonon/.cache/huggingface
     volumes:
