@@ -1,0 +1,51 @@
+name: docker-phonon-tts
+
+services:
+  phonon:
+    image: ${PTTS_IMAGE:-ghcr.io/gradium-ai/ptts-openai-server:0.9.0}
+    environment:
+      PTTS_MODEL: ${PTTS_MODEL:-hf://gradium/phonon-13.3m-en}
+      PTTS_LANG: en
+      PTTS_QUANT: q8
+      # Do not fetch the separate voice catalog: the checkpoint's voices still work.
+      PTTS_VOICE_CATALOG: ""
+      HF_TOKEN_PATH: /run/secrets/hf_token
+      HF_HOME: /home/phonon/.cache/huggingface
+    volumes:
+      - model-cache:/home/phonon/.cache/huggingface
+      - ${HF_TOKEN_FILE:-${HOME}/.secrets/hf_token}:/run/secrets/hf_token:ro
+    cpus: 1.0
+    mem_limit: 768m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  agent-tts:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:${PTTS_PORT:-49114}:8881"
+    environment:
+      PHONON_UPSTREAM: http://phonon:8880
+    depends_on:
+      - phonon
+    cpus: 0.5
+    mem_limit: 256m
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8881/health', timeout=5)"]
+      interval: 30s
+      timeout: 7s
+      retries: 3
+
+volumes:
+  model-cache:
